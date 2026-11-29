@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>DAV Investment Sphere</title>
 <style>
-:root{--navy:#10294c;--teal:#17677b;--bg:#f3f6fa;--card:#fff;--text:#172638;--muted:#64748b;--line:#dce4ec}
+:root{--navy:#10294c;--teal:#17677b;--bg:#f3f6fa;--card:#fff;--text:#172638;--muted:#64748b;--line:#dce4ec;--green:#15803d;--red:#b91c1c}
 *{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--text);font-family:Arial,Helvetica,sans-serif}
 header{background:linear-gradient(120deg,var(--navy),#147b82);color:white;padding:28px max(5%,calc((100% - 1100px)/2))}
 header small{letter-spacing:2px;font-weight:bold}header h1{font-size:34px;margin:18px 0 6px}header p{margin:0;opacity:.9}
@@ -14,18 +14,29 @@ nav{display:flex;gap:8px;overflow-x:auto;padding:4px 0 14px}
 nav button,.btn{border:0;border-radius:9px;padding:11px 15px;background:var(--teal);color:white;font-weight:bold;cursor:pointer;white-space:nowrap}
 nav button{background:white;color:var(--text);border:1px solid var(--line)}nav button.active{background:var(--teal);color:white}
 .btn.secondary{background:#e6eff2;color:var(--navy);border:1px solid #c7dce1}
+.btn.danger{background:#fee2e2;color:#991b1b;border:1px solid #fecaca}
+.btn.sm{padding:7px 11px;font-size:12px}
 .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px}
 .card{background:var(--card);border:1px solid var(--line);border-radius:13px;padding:16px;margin-bottom:12px}
 .card h3{margin:0 0 8px}.muted{color:var(--muted);font-size:13px;line-height:1.55}
 input,select{width:100%;padding:11px;border:1px solid var(--line);border-radius:8px;background:white;color:var(--text);margin:5px 0 13px}
 label{font-size:13px;font-weight:bold}.row{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:12px}
 .result{background:#edf5f6;border:1px solid #cfe2e4;padding:15px;border-radius:10px;margin-top:13px}
-.big{font-size:27px;font-weight:bold;color:#12596a}.tag{font-size:11px;border:1px solid var(--line);border-radius:20px;padding:4px 8px;color:var(--muted)}
+.result.profit{background:#ecfdf5;border-color:#a7f3d0}
+.result.loss{background:#fef2f2;border-color:#fecaca}
+.big{font-size:27px;font-weight:bold;color:#12596a}
+.profit-text{color:var(--green);font-weight:bold}
+.loss-text{color:var(--red);font-weight:bold}
+.tag{font-size:11px;border:1px solid var(--line);border-radius:20px;padding:4px 8px;color:var(--muted)}
 table{width:100%;border-collapse:collapse;font-size:13px}th,td{text-align:left;padding:10px 7px;border-bottom:1px solid var(--line)}
 details{padding:13px;border:1px solid var(--line);border-radius:10px;background:white;margin:8px 0}summary{cursor:pointer;font-weight:bold}
 footer{max-width:1100px;margin:auto;padding:18px;color:var(--muted);font-size:12px}
 .chart-wrap{height:280px;position:relative;margin-top:12px}.chart-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:12px}.hidden{display:none}.planbtn{width:100%;text-align:left;background:white;color:var(--text);border:1px solid var(--line);border-radius:11px;padding:14px;cursor:pointer}.planbtn:hover{border-color:var(--teal)}
 .qr-box{display:flex;flex-direction:column;align-items:center;justify-content:center;padding:18px;border:1px dashed #b9ced4;border-radius:12px;background:#f8fbfc;margin-top:12px;gap:10px}
+.wallet-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px;margin-bottom:14px}
+.stat-box{background:#f8fbfc;border:1px solid var(--line);border-radius:11px;padding:14px}
+.stat-val{font-size:22px;font-weight:bold;margin-top:4px;color:var(--navy)}
+.action-bar{display:flex;gap:8px;flex-wrap:wrap;margin:8px 0}
 @media(max-width:600px){header h1{font-size:27px}.wrap{padding:12px}}
 </style>
 </head>
@@ -35,6 +46,7 @@ footer{max-width:1100px;margin:auto;padding:18px;color:var(--muted);font-size:12
 <nav id="nav">
 <button class="active" data-page="home">Home</button>
 <button data-page="plans">40 Investment Plans</button>
+<button data-page="simulator">Virtual Simulator</button>
 <button data-page="rates">Current Rates</button>
 <button data-page="calculator">Calculators</button>
 <button data-page="compare">Compare</button>
@@ -95,19 +107,33 @@ const plans=[
 ];
 const currentRates=[["PPF",7.1,"Annual compounding"],["NSC",7.7,"Annual compounding"],["Sukanya Samriddhi",8.2,"Annual compounding"],["KVP",7.5,"Scheme maturity rules"],["SCSS",8.2,"Quarterly payout"],["Post Office MIS",7.4,"Monthly payout"],["Post Office RD – 5 Year",6.7,"Quarterly compounding"],["Post Office TD – 1 Year",6.9,"Quarterly compounding"],["Post Office TD – 2 Year",7,"Quarterly compounding"],["Post Office TD – 3 Year",7.1,"Quarterly compounding"],["Post Office TD – 5 Year",7.5,"Quarterly compounding"],["Post Office Savings Account",4,"Savings interest"]];
 const $=id=>document.getElementById(id), app=$("app");
-let selected=0,quizIndex=0,score=0,answered=false,qrUrl="http://127.0.0.1:5000/";
+let selected=0,simSelected=28,quizIndex=0,score=0,answered=false,qrUrl=window.location.origin&&window.location.origin!=="null"?window.location.origin+"/":"http://127.0.0.1:5000/";
+
+const START_VIRTUAL_CASH=1000000;
+function loadWallet(){
+ try{
+  const saved=JSON.parse(localStorage.getItem("dav_virtual_wallet_v1")||"null");
+  if(saved&&typeof saved.cash==="number"&&Array.isArray(saved.holdings))return saved;
+ }catch(e){}
+ return {cash:START_VIRTUAL_CASH,monthsElapsed:0,holdings:[],history:[{label:"Start",total:START_VIRTUAL_CASH,invested:0}]};
+}
+let wallet=loadWallet();
+function saveWallet(){
+ try{localStorage.setItem("dav_virtual_wallet_v1",JSON.stringify(wallet));}catch(e){}
+}
+
 const davCharts={};
 function drawDAVChart(id,type,labels,datasets){
  const canvas=$(id); if(!canvas || typeof Chart==="undefined") return;
  if(davCharts[id]) davCharts[id].destroy();
- davCharts[id]=new Chart(canvas,{type,data:{labels,datasets},options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{display:true,position:"bottom"}},scales:type==="doughnut"?{}:{y:{beginAtZero:true,ticks:{callback:v=>"₹"+Number(v).toLocaleString("en-IN")}}}}});
+ davCharts[id]=new Chart(canvas,{type,data:{labels,datasets},options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{display:true,position:"bottom"}},scales:type==="doughnut"?{}:{y:{beginAtZero:false,ticks:{callback:v=>"₹"+Number(v).toLocaleString("en-IN")}}}}});
 }
 const money=n=>"₹"+Number(n).toLocaleString("en-IN",{maximumFractionDigits:2});
 const fmt=(title,sub)=>`<h2>${title}</h2><p class="muted">${sub||""}</p>`;
 function show(page){
  document.querySelectorAll("nav button").forEach(b=>b.classList.toggle("active",b.dataset.page===page));
- const views={home,plansPage,ratesPage,calculatorPage,comparePage,inflationPage,goalsPage,learnPage,quizPage,taxPage,qrCodePage};
- const map={plans:"plansPage",rates:"ratesPage",calculator:"calculatorPage",compare:"comparePage",inflation:"inflationPage",goals:"goalsPage",learn:"learnPage",quiz:"quizPage",tax:"taxPage",qrcode:"qrCodePage",home:"home"};
+ const views={home,plansPage,simulatorPage,ratesPage,calculatorPage,comparePage,inflationPage,goalsPage,learnPage,quizPage,taxPage,qrCodePage};
+ const map={plans:"plansPage",simulator:"simulatorPage",rates:"ratesPage",calculator:"calculatorPage",compare:"comparePage",inflation:"inflationPage",goals:"goalsPage",learn:"learnPage",quiz:"quizPage",tax:"taxPage",qrcode:"qrCodePage",home:"home"};
  app.innerHTML=views[map[page]]();
  wire(page);
 }
@@ -117,6 +143,7 @@ function home(){
  return fmt("Welcome to DAV Investment Sphere","Your interactive guide to India's investment landscape.")+
  `<div class="grid">${[
   ["📚","40 Investment Plans","plans"],
+  ["💰","Virtual Money Simulator","simulator"],
   ["📈","Current Rates","rates"],
   ["🧮","40 Dedicated Calculators","calculator"],
   ["⚖️","Compare Investments","compare"],
@@ -127,16 +154,126 @@ function home(){
   ["📋","Taxation Guide","tax"],
   ["📱","Website QR Code","qrcode"]
  ].map(x=>`<button class="planbtn" data-go="${x[2]}"><div style="font-size:24px">${x[0]}</div><b>${x[1]}</b><p class="muted">Open module →</p></button>`).join("")}</div>`+
- `<div class="card" style="margin-top:14px"><b>Important</b><p class="muted">Fixed rates apply only to specific schemes and tenures. Very High risk equity investments and market-linked assets do not have guaranteed returns.</p></div>`+
- `<div class="card"><b>Quick Share QR Code</b><p class="muted">Generate a QR code for this website to share during presentations or across devices.</p><button class="btn secondary" data-go="qrcode">Open QR Code Generator →</button></div>`;
+ `<div class="card" style="margin-top:14px"><b>Try the Virtual Money Simulator (₹10,00,000 Virtual Cash)</b><p class="muted">Practice investing ₹10,00,000 of virtual money across fixed-income schemes and Very High risk equity funds, simulate market time, and track your real-time profit and loss.</p><button class="btn" data-go="simulator">Start Investing Virtual Money →</button></div>`;
 }
 
 function plansPage(){
- return fmt("40 Investment Plans","Search, select a plan and open its dedicated calculator.")+
+ return fmt("40 Investment Plans","Search, select a plan and open its dedicated calculator or invest virtual money.")+
  `<input id="search" placeholder="Search investment plans..."><select id="category"><option>All categories</option>${[...new Set(plans.map(p=>p[1]))].map(c=>`<option>${c}</option>`).join("")}</select><p class="muted" id="count">${plans.length} plans</p><div id="planlist" class="grid">${plans.map(planCard).join("")}</div>`;
 }
 function planCard(p,i){
- return `<div class="card"><div style="display:flex;justify-content:space-between;gap:8px"><b>${i+1}. ${p[0]}</b><span class="tag">${p[2]}</span></div><p class="muted">${p[1]} · ${p[3]===null?"Variable rate":p[3]+"% p.a."}</p><p>${p[5]}</p><button class="btn" data-plan="${i}">Details & Calculator</button></div>`;
+ return `<div class="card"><div style="display:flex;justify-content:space-between;gap:8px"><b>${i+1}. ${p[0]}</b><span class="tag">${p[2]}</span></div><p class="muted">${p[1]} · ${p[3]===null?"Variable rate":p[3]+"% p.a."}</p><p>${p[5]}</p><div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn" data-plan="${i}">Calculator</button><button class="btn secondary" data-sim="${i}">Invest Virtual ₹</button></div></div>`;
+}
+
+function getPortfolioTotals(){
+ const invested=wallet.holdings.reduce((s,h)=>s+h.invested,0);
+ const holdingsVal=wallet.holdings.reduce((s,h)=>s+h.current,0);
+ const netWorth=wallet.cash+holdingsVal;
+ const totalPnL=holdingsVal-invested;
+ const pnlPct=invested>0?(totalPnL/invested)*100:0;
+ return {invested,holdingsVal,netWorth,totalPnL,pnlPct};
+}
+
+function simulateMonthStep(mode="normal"){
+ wallet.monthsElapsed+=1;
+ wallet.holdings.forEach(h=>{
+  const p=plans[h.planIdx];
+  const fixedRate=p[3];
+  const risk=p[2];
+  let annualReturn=0.07;
+
+  if(fixedRate!==null){
+   annualReturn=fixedRate/100;
+  }else if(risk==="Low"){
+   annualReturn=0.045+(Math.random()*0.02);
+  }else if(risk==="Low–Moderate"){
+   annualReturn=0.062+(Math.random()*0.022);
+  }else if(risk==="Moderate"){
+   annualReturn=0.075+(Math.random()-0.45)*0.06;
+  }else if(risk==="Moderate–High"){
+   annualReturn=0.09+(Math.random()-0.46)*0.18;
+  }else if(risk==="Varies"||risk==="Market-linked"){
+   annualReturn=0.095+(Math.random()-0.46)*0.22;
+  }else{
+   // Very High risk (Equities, SIPs, Index, Flexi-cap, ELSS, Stocks): wide profit & loss swings
+   annualReturn=0.12+(Math.random()-0.47)*0.48;
+  }
+
+  if(mode==="bull"){
+   if(fixedRate===null) annualReturn+=risk==="Very High"?0.18:0.06;
+  }else if(mode==="bear"){
+   if(fixedRate===null) annualReturn-=risk==="Very High"?0.26:0.09;
+  }
+
+  const monthlyFactor=Math.pow(1+Math.max(-0.85,annualReturn),1/12);
+  h.current=Math.max(0,h.current*monthlyFactor);
+ });
+
+ const t=getPortfolioTotals();
+ const yrText=wallet.monthsElapsed%12===0?(wallet.monthsElapsed/12)+" yr":wallet.monthsElapsed+" mo";
+ wallet.history.push({label:yrText,total:Number(t.netWorth.toFixed(2)),invested:Number(t.invested.toFixed(2))});
+ if(wallet.history.length>40) wallet.history.shift();
+ saveWallet();
+}
+
+function simulatorPage(){
+ const p=plans[simSelected];
+ const t=getPortfolioTotals();
+ const isProfit=t.totalPnL>=0;
+ const sign=isProfit?"+":"";
+ return fmt("Virtual Money Investment Simulator","Start with ₹10,00,000 in virtual cash, build a portfolio across 40 plans, and simulate market time to see your Profit & Loss.")+
+ `<div class="wallet-grid">
+  <div class="stat-box"><div class="muted">Available Virtual Cash</div><div class="stat-val">${money(wallet.cash)}</div></div>
+  <div class="stat-box"><div class="muted">Invested Capital</div><div class="stat-val">${money(t.invested)}</div></div>
+  <div class="stat-box"><div class="muted">Current Holdings Value</div><div class="stat-val">${money(t.holdingsVal)}</div></div>
+  <div class="stat-box"><div class="muted">Total Portfolio Profit / Loss</div><div class="stat-val ${isProfit?"profit-text":"loss-text"}">${sign}${money(t.totalPnL)} (${sign}${t.pnlPct.toFixed(2)}%)</div></div>
+ </div>`+
+ `<div class="card"><h3>1. Invest Your Virtual Money</h3><div class="row">
+  <label>Select Investment Plan<select id="simPlan">${plans.map((x,i)=>`<option value="${i}" ${i===simSelected?"selected":""}>${i+1}. ${x[0]} (${x[2]} Risk)</option>`).join("")}</select></label>
+  <label>Amount to Invest (₹)<input id="simAmount" type="number" min="500" step="500" value="${Math.min(100000,Math.max(1000,Math.floor(wallet.cash)))}"></label>
+ </div>
+ <p class="muted" id="simPlanInfo"><b>${p[0]}</b> · Category: ${p[1]} · Risk: <b>${p[2]}</b> · ${p[3]===null?"Market-linked / Variable return":p[3]+"% p.a. reference rate"} — ${p[5]}</p>
+ <div class="action-bar">
+  <button class="btn" id="buyHolding">Invest Virtual Money</button>
+  <button type="button" class="btn secondary sm" data-quickamt="25000">+ ₹25,000</button>
+  <button type="button" class="btn secondary sm" data-quickamt="100000">+ ₹1,00,000</button>
+  <button type="button" class="btn secondary sm" id="investHalf">50% of Cash</button>
+  <button type="button" class="btn secondary sm" id="investAll">Max Cash</button>
+ </div><div id="simMsg"></div></div>`+
+
+ `<div class="card"><h3>2. Simulate Market Time & Check Profit / Loss</h3><p class="muted">Time Simulated: <b>${wallet.monthsElapsed} months</b> (${(wallet.monthsElapsed/12).toFixed(1)} years) · Net Worth: <b>${money(t.netWorth)}</b></p>
+ <div class="action-bar">
+  <button class="btn" data-step="1">Advance 1 Month</button>
+  <button class="btn" data-step="6">Advance 6 Months</button>
+  <button class="btn" data-step="12">Advance 1 Year</button>
+  <button class="btn" data-step="60">Advance 5 Years</button>
+  <button class="btn secondary" id="simBull">Simulate Bull Rally (+)</button>
+  <button class="btn secondary" id="simBear">Simulate Market Crash (-)</button>
+  <button class="btn danger" id="resetWallet">Reset ₹10,00,000 Wallet</button>
+ </div></div>`+
+
+ `<div class="card" style="overflow-x:auto"><h3>3. Your Virtual Holdings & Profit / Loss Breakdown</h3>
+ ${wallet.holdings.length===0?`<p class="muted">You haven't invested any virtual money yet. Choose an investment plan above and click <b>Invest Virtual Money</b> to begin!</p>`:
+ `<table><tr><th>Investment Plan</th><th>Risk</th><th>Invested</th><th>Current Value</th><th>Profit / Loss</th><th>Return</th><th>Action</th></tr>
+ ${wallet.holdings.map((h,idx)=>{
+  const pl=plans[h.planIdx];
+  const diff=h.current-h.invested;
+  const pct=h.invested>0?(diff/h.invested)*100:0;
+  const pos=diff>=0;
+  return `<tr><td><b>${pl[0]}</b><br><span class="muted">${pl[1]}</span></td><td><span class="tag">${pl[2]}</span></td><td>${money(h.invested)}</td><td><b>${money(h.current)}</b></td><td class="${pos?"profit-text":"loss-text"}">${pos?"+":""}${money(diff)}</td><td class="${pos?"profit-text":"loss-text"}">${pos?"+":""}${pct.toFixed(2)}%</td><td><button class="btn secondary sm" data-sell="${idx}">Sell / Redeem</button></td></tr>`;
+ }).join("")}</table>`}</div>`+
+
+ `<div class="chart-grid"><div class="card"><b>Total Virtual Net Worth Over Time</b><div class="chart-wrap"><canvas id="simWorthChart"></canvas></div></div><div class="card"><b>Portfolio Allocation (Cash vs. Holdings)</b><div class="chart-wrap"><canvas id="simAllocChart"></canvas></div></div></div>`;
+}
+
+function renderSimulatorCharts(){
+ const labels=wallet.history.map(x=>x.label);
+ const netSeries=wallet.history.map(x=>x.total);
+ drawDAVChart("simWorthChart","line",labels,[{label:"Total Virtual Net Worth (₹)",data:netSeries,borderColor:"#17677b",tension:.25}]);
+
+ const allocLabels=["Available Cash",...wallet.holdings.map(h=>plans[h.planIdx][0])];
+ const allocData=[Number(wallet.cash.toFixed(2)),...wallet.holdings.map(h=>Number(h.current.toFixed(2)))];
+ drawDAVChart("simAllocChart","doughnut",allocLabels,[{data:allocData}]);
 }
 
 function ratesPage(){
@@ -303,13 +440,14 @@ function calcTaxEstimate(){
 
 function qrCodePage(){
  return fmt("Website QR Code","Generate and download a QR code to open DAV Investment Sphere.")+
- `<div class="card"><label>Website URL or link for the QR code<input id="qrInput" type="url" value="${qrUrl}" placeholder="https://your-site-or-url.com"></label><div style="display:flex;gap:10px;flex-wrap:wrap"><button class="btn" id="genQr">Generate QR Code</button><button class="btn secondary" id="useLocalQr">Use http://127.0.0.1:5000/</button><a class="btn secondary" id="downloadQr" download="dav-investment-sphere-qr.png" style="text-decoration:none;display:inline-flex;align-items:center">Download PNG</a></div><div class="qr-box"><canvas id="qrCanvas"></canvas><div class="muted" id="qrCaption"></div></div><p class="muted" style="margin-top:10px">Tip: Paste your live Render URL above so anyone scanning the QR code can open your website.</p></div>`;
+ `<div class="card"><label>Website URL or link for the QR code<input id="qrInput" type="url" value="${qrUrl}" placeholder="https://your-site-or-url.com"></label><div style="display:flex;gap:10px;flex-wrap:wrap"><button class="btn" id="genQr">Generate QR Code</button><button class="btn secondary" id="useLocalQr">Use Current Site URL</button><a class="btn secondary" id="downloadQr" download="dav-investment-sphere-qr.png" style="text-decoration:none;display:inline-flex;align-items:center">Download PNG</a></div><div class="qr-box"><canvas id="qrCanvas"></canvas><div class="muted" id="qrCaption"></div></div><p class="muted" style="margin-top:10px">Tip: Your live website URL is automatically detected when opened online.</p></div>`;
 }
 
 function renderQRCode(){
  const input=$("qrInput"), canvas=$("qrCanvas"), caption=$("qrCaption"), dl=$("downloadQr");
  if(!input||!canvas)return;
- const url=(input.value||"").trim()||"http://127.0.0.1:5000/";
+ const fallbackUrl=window.location.origin&&window.location.origin!=="null"?window.location.origin+"/":"http://127.0.0.1:5000/";
+ const url=(input.value||"").trim()||fallbackUrl;
  qrUrl=url;
  if(typeof QRCode==="undefined"){
   if(caption)caption.textContent="QR library could not load. Check internet access for the QR script.";
@@ -336,7 +474,63 @@ if(page==="plans"){
  };
  $("search").addEventListener("input",update);
  $("category").addEventListener("change",update);
- $("planlist").addEventListener("click",e=>{let b=e.target.closest("[data-plan]");if(b){selected=+b.dataset.plan;show("calculator")}});
+ $("planlist").addEventListener("click",e=>{
+  let b=e.target.closest("[data-plan]");if(b){selected=+b.dataset.plan;show("calculator");return;}
+  let s=e.target.closest("[data-sim]");if(s){simSelected=+s.dataset.sim;show("simulator");}
+ });
+}
+if(page==="simulator"){
+ $("simPlan").addEventListener("change",e=>{simSelected=+e.target.value;show("simulator");});
+ app.querySelectorAll("[data-quickamt]").forEach(b=>b.addEventListener("click",()=>{
+  $("simAmount").value=Math.min(wallet.cash,Number(b.dataset.quickamt));
+ }));
+ $("investHalf").addEventListener("click",()=>{$("simAmount").value=Math.floor(wallet.cash/2);});
+ $("investAll").addEventListener("click",()=>{$("simAmount").value=Math.floor(wallet.cash);});
+ $("buyHolding").addEventListener("click",()=>{
+  const amt=+$("simAmount").value;
+  if(isNaN(amt)||amt<=0){$("simMsg").innerHTML='<div class="result">Enter a valid amount greater than ₹0.</div>';return;}
+  if(amt>wallet.cash){$("simMsg").innerHTML=`<div class="result loss">Insufficient virtual cash. You have <b>${money(wallet.cash)}</b> available.</div>`;return;}
+  wallet.cash-=amt;
+  const existing=wallet.holdings.find(h=>h.planIdx===simSelected);
+  if(existing){existing.invested+=amt;existing.current+=amt;}
+  else{wallet.holdings.push({planIdx:simSelected,invested:amt,current:amt});}
+  saveWallet();
+  show("simulator");
+  $("simMsg").innerHTML=`<div class="result profit">Invested <b>${money(amt)}</b> of virtual cash into <b>${plans[simSelected][0]}</b>! Now advance time below to see Profit & Loss.</div>`;
+ });
+ app.querySelectorAll("[data-step]").forEach(b=>b.addEventListener("click",()=>{
+  if(wallet.holdings.length===0){$("simMsg").innerHTML='<div class="result">Invest some virtual money into at least one plan first before advancing time!</div>';return;}
+  const steps=+b.dataset.step;
+  for(let i=0;i<steps;i++) simulateMonthStep("normal");
+  show("simulator");
+ }));
+ $("simBull").addEventListener("click",()=>{
+  if(wallet.holdings.length===0){$("simMsg").innerHTML='<div class="result">Invest virtual money into a plan first!</div>';return;}
+  for(let i=0;i<6;i++) simulateMonthStep("bull");
+  show("simulator");
+ });
+ $("simBear").addEventListener("click",()=>{
+  if(wallet.holdings.length===0){$("simMsg").innerHTML='<div class="result">Invest virtual money into a plan first!</div>';return;}
+  for(let i=0;i<6;i++) simulateMonthStep("bear");
+  show("simulator");
+ });
+ $("resetWallet").addEventListener("click",()=>{
+  wallet={cash:START_VIRTUAL_CASH,monthsElapsed:0,holdings:[],history:[{label:"Start",total:START_VIRTUAL_CASH,invested:0}]};
+  saveWallet();
+  show("simulator");
+ });
+ app.querySelectorAll("[data-sell]").forEach(b=>b.addEventListener("click",()=>{
+  const idx=+b.dataset.sell;
+  const h=wallet.holdings[idx];
+  if(!h)return;
+  const diff=h.current-h.invested;
+  wallet.cash+=h.current;
+  wallet.holdings.splice(idx,1);
+  saveWallet();
+  show("simulator");
+  $("simMsg").innerHTML=`<div class="result ${diff>=0?"profit":"loss"}">Sold <b>${plans[h.planIdx][0]}</b> for <b>${money(h.current)}</b> (${diff>=0?"Profit: +":"Loss: "}${money(diff)}). Cash added back to your virtual wallet!</div>`;
+ }));
+ renderSimulatorCharts();
 }
 if(page==="calculator"){
  $("calcPlan").addEventListener("change",e=>{selected=+e.target.value;show("calculator")});
@@ -350,7 +544,7 @@ if(page==="tax"){$("calcTax").addEventListener("click",calcTaxEstimate);calcTaxE
 if(page==="qrcode"){
  $("genQr").addEventListener("click",renderQRCode);
  $("qrInput").addEventListener("input",renderQRCode);
- $("useLocalQr").addEventListener("click",()=>{ $("qrInput").value="http://127.0.0.1:5000/"; renderQRCode(); });
+ $("useLocalQr").addEventListener("click",()=>{ $("qrInput").value=window.location.origin&&window.location.origin!=="null"?window.location.origin+"/":"http://127.0.0.1:5000/"; renderQRCode(); });
  renderQRCode();
 }
 if(page==="quiz"){
