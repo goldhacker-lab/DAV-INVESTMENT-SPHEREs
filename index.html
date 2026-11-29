@@ -34,7 +34,7 @@ footer{max-width:1100px;margin:auto;padding:18px;color:var(--muted);font-size:12
 <div class="wrap">
 <nav id="nav">
 <button class="active" data-page="home">Home</button>
-<button data-page="plans">39 Investment Plans</button>
+<button data-page="plans">40 Investment Plans</button>
 <button data-page="rates">Current Rates</button>
 <button data-page="calculator">Calculators</button>
 <button data-page="compare">Compare</button>
@@ -90,7 +90,8 @@ const plans=[
 ["Physical Gold","Gold","Moderate–High",null,"lump","Gold in physical form, with possible storage and making costs."],
 ["Real Estate","Property","Moderate–High",null,"lump","Property ownership for potential rent or appreciation."],
 ["REITs","Property","Moderate",null,"lump","Listed trusts investing in income-generating real estate."],
-["National Pension System (NPS)","Retirement","Market-linked",null,"annual","Regulated retirement investment system with permitted asset allocation choices."]
+["National Pension System (NPS)","Retirement","Market-linked",null,"annual","Regulated retirement investment system with permitted asset allocation choices."],
+["Systematic Investment Plan (SIP)","Mutual funds","Very High",null,"monthly","A disciplined method of investing a fixed amount at regular monthly intervals into mutual funds."]
 ];
 const currentRates=[["PPF",7.1,"Annual compounding"],["NSC",7.7,"Annual compounding"],["Sukanya Samriddhi",8.2,"Annual compounding"],["KVP",7.5,"Scheme maturity rules"],["SCSS",8.2,"Quarterly payout"],["Post Office MIS",7.4,"Monthly payout"],["Post Office RD – 5 Year",6.7,"Quarterly compounding"],["Post Office TD – 1 Year",6.9,"Quarterly compounding"],["Post Office TD – 2 Year",7,"Quarterly compounding"],["Post Office TD – 3 Year",7.1,"Quarterly compounding"],["Post Office TD – 5 Year",7.5,"Quarterly compounding"],["Post Office Savings Account",4,"Savings interest"]];
 const $=id=>document.getElementById(id), app=$("app");
@@ -115,9 +116,9 @@ $("nav").addEventListener("click",e=>{const b=e.target.closest("[data-page]");if
 function home(){
  return fmt("Welcome to DAV Investment Sphere","Your interactive guide to India's investment landscape.")+
  `<div class="grid">${[
-  ["📚","39 Investment Plans","plans"],
+  ["📚","40 Investment Plans","plans"],
   ["📈","Current Rates","rates"],
-  ["🧮","39 Dedicated Calculators","calculator"],
+  ["🧮","40 Dedicated Calculators","calculator"],
   ["⚖️","Compare Investments","compare"],
   ["🎯","Financial Goal Planner","goals"],
   ["📉","Inflation Calculator","inflation"],
@@ -131,7 +132,7 @@ function home(){
 }
 
 function plansPage(){
- return fmt("39 Investment Plans","Search, select a plan and open its dedicated calculator.")+
+ return fmt("40 Investment Plans","Search, select a plan and open its dedicated calculator.")+
  `<input id="search" placeholder="Search investment plans..."><select id="category"><option>All categories</option>${[...new Set(plans.map(p=>p[1]))].map(c=>`<option>${c}</option>`).join("")}</select><p class="muted" id="count">${plans.length} plans</p><div id="planlist" class="grid">${plans.map(planCard).join("")}</div>`;
 }
 function planCard(p,i){
@@ -302,7 +303,7 @@ function calcTaxEstimate(){
 
 function qrCodePage(){
  return fmt("Website QR Code","Generate and download a QR code to open DAV Investment Sphere.")+
- `<div class="card"><label>Website URL or link for the QR code<input id="qrInput" type="url" value="${qrUrl}" placeholder="https://your-site-or-url.com"></label><div style="display:flex;gap:10px;flex-wrap:wrap"><button class="btn" id="genQr">Generate QR Code</button><button class="btn secondary" id="useLocalQr">Use http://127.0.0.1:5000/</button><a class="btn secondary" id="downloadQr" download="dav-investment-sphere-qr.png" style="text-decoration:none;display:inline-flex;align-items:center">Download PNG</a></div><div class="qr-box"><canvas id="qrCanvas"></canvas><div class="muted" id="qrCaption"></div></div><p class="muted" style="margin-top:10px">Tip: If scanning from a phone on the same Wi-Fi network, replace <code>127.0.0.1</code> with your computer's local IPv4 address (e.g., <code>http://192.168.1.10:5000/</code>) or your hosted link.</p></div>`;
+ `<div class="card"><label>Website URL or link for the QR code<input id="qrInput" type="url" value="${qrUrl}" placeholder="https://your-site-or-url.com"></label><div style="display:flex;gap:10px;flex-wrap:wrap"><button class="btn" id="genQr">Generate QR Code</button><button class="btn secondary" id="useLocalQr">Use http://127.0.0.1:5000/</button><a class="btn secondary" id="downloadQr" download="dav-investment-sphere-qr.png" style="text-decoration:none;display:inline-flex;align-items:center">Download PNG</a></div><div class="qr-box"><canvas id="qrCanvas"></canvas><div class="muted" id="qrCaption"></div></div><p class="muted" style="margin-top:10px">Tip: Paste your live Render URL above so anyone scanning the QR code can open your website.</p></div>`;
 }
 
 function renderQRCode(){
