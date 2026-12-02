@@ -39,6 +39,9 @@ footer{max-width:1100px;margin:auto;padding:18px;color:var(--muted);font-size:12
 .action-bar{display:flex;gap:8px;flex-wrap:wrap;margin:8px 0}
 @media(max-width:600px){header h1{font-size:27px}.wrap{padding:12px}}
 </style>
+ <link rel="manifest" href="/manifest.json" />
+<meta name="theme-color" content="#0f172a" />
+<link rel="apple-touch-icon" href="/icons/icon-192x192.png" />
 </head>
 <body>
 <header><small>DAV FINANCIAL MARKETS MANAGEMENT PROJECT</small><h1>DAV Investment Sphere</h1><p>InvestMate — Explore. Compare. Calculate. Learn.</p></header>
@@ -567,6 +570,16 @@ if(page==="quiz"){
 }
 }
 show("home");
+</script>
+ <script>
+  if ('serviceWorker' in navigator) {
+    window.addEventListener('load', () => {
+      navigator.serviceWorker
+        .register('/sw.js')
+        .then((reg) => console.log('Service Worker registered:', reg.scope))
+        .catch((err) => console.error('Service Worker registration failed:', err));
+    });
+  }
 </script>
 </body>
 </html>
